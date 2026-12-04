@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+{% load fitness_tags %}
+
+{% block title %}Клиенты{% endblock %}
+
+{% block content %}
+<h1>Клиенты</h1>
+<p>Всего: {% total_clients %}</p>
+
+{% if messages %}
+  {% for message in messages %}
+    <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+  {% endfor %}
+{% endif %}
+
+<form method="get" action="" class="mb-3">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-3">
+            <label class="form-label">{{ filter_form.q.label }}</label>
+            {{ filter_form.q }}
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">{{ filter_form.status.label }}</label>
+            {{ filter_form.status }}
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">{{ filter_form.date_from.label }}</label>
+            {{ filter_form.date_from }}
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">{{ filter_form.date_to.label }}</label>
+            {{ filter_form.date_to }}
+        </div>
+        <div class="col-md-2">
+            <div class="form-check mt-4">
+                {{ filter_form.is_active }}
+                <label class="form-check-label">{{ filter_form.is_active.label }}</label>
+            </div>
+        </div>
+        <div class="col-md-1">
+            <button type="submit" class="btn btn-primary w-100">Найти</button>
+        </div>
+    </div>
+</form>
+
+<table class="table table-striped table-hover">
+    <thead>
+        <tr>
+            <th>ФИО</th><th>Телефон</th><th>Почта</th><th>Дата Рождения</th><th></th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for c in clients %}
+        <tr>
+            <td>{{ c.full_name }}</td>
+            <td>{{ c.phone|format_phone }}</td>
+            <td>{{ c.email }}</td>
+            <td>{{ c.birth_date }}</td>
+            <td>
+                <a class="btn btn-sm btn-outline-primary" href="{% url 'fitness:client_update' c.pk %}">Изменить</a>
+                <a class="btn btn-sm btn-outline-danger" href="{% url 'fitness:client_delete' c.pk %}">Удалить</a>
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="5">Ничего не найдено</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% if is_paginated %}
+<nav>
+    <ul class="pagination">
+        {% if page_obj.has_previous %}
+            <li class="page-item"><a class="page-link"
+                href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ page_obj.previous_page_number }}">Назад</a></li>
+        {% endif %}
+        <li class="page-item disabled"><span class="page-link">{{ page_obj.number }} / {{ paginator.num_pages }}</span></li>
+        {% if page_obj.has_next %}
+            <li class="page-item"><a class="page-link"
+                href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ page_obj.next_page_number }}">Вперёд</a></li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+
+{% show_trainers %}
+{% endblock %}
